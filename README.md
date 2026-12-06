@@ -58,9 +58,23 @@ Set `SWEEP_LO` and `SWEEP_HI` (percent) to make the numbers drift from the inner
 
 ## DVD-R: worked first try with DiscImageStudio
 
-For DVD-R, [DiscImageStudio](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio)'s Linux CLI (v1.7.0) worked with no measuring disc:
+For DVD-R, [DiscImageStudio](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio)'s Linux CLI (v1.7.0) worked with no measuring disc.
 
-- Disc: Verbatim DVD-R 16x AZO, media ID `MCC 03RG20` (`dvd+rw-mediainfo /dev/sr0`), 2,297,888 sectors blank.
+### Tested: Verbatim DVD-R 16x AZO 10-pack
+
+| Disc | Media ID | Blank size | Preset used | Burn |
+|---|---|---|---|---|
+| Verbatim DVD-R 16x AZO, 4.7 GB (real Verbatim, made by Mitsubishi, not CMC) | `MCC 03RG20` | 2,297,888 sectors | `verbatim-dvd-r-azo-43533` | 4x, LG GP60NS50 |
+
+The first picture came out straight with no measuring and no test disc. 4 pictures burned so far, all good. The only lost disc was one where the burn stopped partway (see below).
+
+The blank size matched the preset's sector count exactly. If yours does too, the preset is likely to fit. Read the media ID and size with `dvd+rw-mediainfo /dev/sr0`. `MCC` in the media ID means Mitsubishi, the real Verbatim AZO dye.
+
+Another preset for the same media ID was posted in [DiscImageStudio issue #171](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio/issues/171) (box 95101 2201-203, 2,295,104 sectors, 23.9914607-57.9357917 mm, cubic -2.6725e-05 / 4.0503e-05 / -2.7718e-05). That user also got it right first try. Discs with the same media ID can still differ a little (one user measured 24.012-58.046 mm), so match the sector count, not just the ID.
+
+### Steps
+
+- Disc: Verbatim DVD-R 16x AZO, media ID `MCC 03RG20`, 2,297,888 sectors blank.
 - Numbers: its built-in `verbatim-dvd-r-azo-43533` preset (23.9915-57.9649 mm, cubic pitch -3.9257e-05 / 6.9648e-05 / -4.6709e-05). v1.7.0 has no `--preset` flag, so pass these by hand.
 - `solve` needs `--fill-sectors 2297888 --lba 0 --fast-output true`, or it writes only 16 sectors. A full ISO takes about 50 s.
 - Burn: `growisofs -dvd-compat -speed=4 -Z /dev/sr0=picture.iso` (drive offers 4x or 8x). About 15 min.
