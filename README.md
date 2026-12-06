@@ -43,6 +43,31 @@ That took 1 measuring disc and 2 spoke tests.
 
 Set `SWEEP_LO` and `SWEEP_HI` (percent) to make the numbers drift from the inner to the outer edge, assuming both disc speed and track pitch change together: `tr = tr0·(1-x) + n·dtr·(1-2x)`. A `<track>.sweep.csv` lists which numbers each radius used. This assumption turned out wrong for the disc above, so prefer measuring.
 
+## Making pictures
+
+- Nothing inside about 25 mm from the centre gets burned. On a square picture that is a circle about 44% of the width across, in the middle. Keep faces, logos and text outside that circle. AI image tools ignore the hole, so check every AI picture by drawing the circle on it before burning.
+- Bold black and white works best.
+
+## Problems and notes (LG GP60NS50 on Linux)
+
+- **BURN-Free kicks in about 6 times per burn.** This is the drive pausing and resuming to keep its buffer full. It happened on every burn here, including the ones that came out clean.
+- **`wodim --devices` fails** ("Cannot open SCSI driver"). Use `wodim dev=/dev/sr0 -checkdrive` or `-prcap` instead.
+- **"OPC failed" / laser power check timed out.** Seen after about 11 burns in a row. The same disc burned fine after the drive rested overnight, so it was most likely heat. Let the drive cool before blaming the disc.
+- **Don't run disc-probe `geo` on an audio (picture) disc with this drive.** It froze for 10+ minutes on the first read, twice. Measure the random-data disc only.
+- The drive offers 24x, 16x and 10x for these CD-Rs (no 8x). All tests here used 10x.
+
+## DVD-R: worked first try with DiscImageStudio
+
+For DVD-R, [DiscImageStudio](https://github.com/JiaFeiMiao-K-Cat/DiscImageStudio)'s Linux CLI (v1.7.0) worked with no measuring disc:
+
+- Disc: Verbatim DVD-R 16x AZO, media ID `MCC 03RG20` (`dvd+rw-mediainfo /dev/sr0`), 2,297,888 sectors blank.
+- Numbers: its built-in `verbatim-dvd-r-azo-43533` preset (23.9915-57.9649 mm, cubic pitch -3.9257e-05 / 6.9648e-05 / -4.6709e-05). v1.7.0 has no `--preset` flag, so pass these by hand.
+- `solve` needs `--fill-sectors 2297888 --lba 0 --fast-output true`, or it writes only 16 sectors. A full ISO takes about 50 s.
+- Burn: `growisofs -dvd-compat -speed=4 -Z /dev/sr0=picture.iso` (drive offers 4x or 8x). About 15 min.
+- **growisofs can exit 0 after a failed write.** Check its output for errors, not just the exit code.
+- A DVD-R that stopped partway could not be finished by resuming at the next free sector: the drive took 336 more sectors, then refused. Treat a stopped burn as a lost disc.
+- In v1.7.0, `<command> --help` is broken (it reads the help text as options). The options are listed in the docs' `DVD_ENGINE.md`.
+
 ---
 
 # CDImage
